@@ -3,12 +3,13 @@
 Needs Pillow (pip install pillow). Rerun only when the profile photo changes; generate.py reads the JSON."""
 import json
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageEnhance
 
 ROOT = Path(__file__).resolve().parent
 SIZE = 28
 
 img = Image.open(ROOT / 'assets/avatar.jpg').convert('RGB').resize((SIZE, SIZE), Image.Resampling.BOX)
+img = ImageEnhance.Color(ImageEnhance.Brightness(img).enhance(1.7)).enhance(1.4)  # box-averaging dulls the art
 img = img.quantize(colors=10, method=Image.Quantize.MEDIANCUT).convert('RGB')
 grid = []
 for y in range(SIZE):
