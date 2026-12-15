@@ -207,7 +207,7 @@ def render_portrait(c, avatar):
                 blade.append(f'<text x="{px}" y="{py}" opacity="{0.45 + v / 200:.2f}">{ch}<animate attributeName="opacity" '
                              f'values="{0.45 + v / 200:.2f};.15;{0.45 + v / 200:.2f}" dur="1.8s" begin="-{d:.2f}s" repeatCount="indefinite"/></text>')
             else:
-                body.append(f'<text x="{px}" y="{py}" opacity="{0.35 + v / 160:.2f}">{ch}</text>')
+                body.append(f'<text x="{px}" y="{py}" opacity="{0.12 + 0.88 * (v / 100) ** 1.2:.2f}">{ch}</text>')
     font = f'font-family="{MONO}" font-size="9" text-anchor="middle"'
     a.append(f'<g fill="url(#glint)" {font}>' + ''.join(body) + '</g>')
     a.append(f'<g fill="{c["accent"]}" {font}>' + ''.join(blade) + '</g>')
@@ -235,7 +235,7 @@ def render_top(c, avatar):
     a.append(f'<path d="M414 72 V396" stroke="{c["line"]}"/>')
     a.append(text(c, 440, 88, '01 / THE KNIGHT', 11, 'muted', 700))
     # name in contribution squares, lit column by column
-    nx, ny, s, cols = 440, 106, 13, 38
+    nx, ny, s, cols = 440, 100, 13, 38
     rnd = random.Random(43210)
     for line_no, word in enumerate(NAME):
         lit = set()
@@ -252,9 +252,9 @@ def render_top(c, avatar):
                     a.append(cell(x, y, s - 3, c['levels'][rnd.choice([4, 4, 3])], 0.6 + line_no * 0.8 + col * 0.035))
                 else:
                     a.append(cell(x, y, s - 3, c['faint']))
-    a.append(text(c, 440, 318, 'I forge systems to understand them.', 20, weight=700, font=SANS, cls='fade', delay=2.2))
-    a.append(text(c, 440, 344, 'Backend @ FC Mobile Forum  ·  AI / ML  ·  Full stack', 13, 'soft', font=SANS, cls='fade', delay=2.5))
-    a.append(text(c, 440, 372, 'Edge infra for 550K+ monthly users, ML systems, clean product.', 12, 'muted', cls='fade', delay=2.7))
+    a.append(text(c, 440, 330, 'I forge systems to understand them.', 20, weight=700, font=SANS, cls='fade', delay=2.2))
+    a.append(text(c, 440, 354, 'Backend @ FC Mobile Forum  ·  AI / ML  ·  Full stack', 13, 'soft', font=SANS, cls='fade', delay=2.5))
+    a.append(text(c, 440, 377, 'Edge infra for 550K+ monthly users, ML systems, clean product.', 12, 'muted', cls='fade', delay=2.7))
     a.append(f'<path d="M24 396 H936" stroke="{c["line"]}"/>')
     a.append(f'<circle class="pulse" cx="822" cy="408" r="3.5" fill="{c["accent"]}"/>')
     a.append(text(c, 834, 412, 'OPEN TO QUESTS', 10, 'soft', 700))

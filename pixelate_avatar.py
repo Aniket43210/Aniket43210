@@ -18,7 +18,9 @@ for y in range(ROWS):
     for x in range(COLS):
         r, g, b = img.getpixel((x, y))
         v = max(r, g, b)
-        row.append([0, 0] if v < 22 else [min(100, int(v / 2)), int(r > 120 and r > 1.5 * b)])
+        row.append([0, 0] if v < 22 else [v, int(r > 170 and r > 2 * b)])  # only the hottest reds stay red
     cells.append(row)
+top = max(c[0] for row in cells for c in row)
+cells = [[[max(1, round(100 * (c[0] - 22) / (top - 22))) if c[0] else 0, c[1]] for c in row] for row in cells]  # stretch contrast
 (ROOT / 'assets/avatar.json').write_text(json.dumps(cells, separators=(',', ':')))
 print('wrote', sum(c[0] > 0 for row in cells for c in row), 'glyphs,', sum(c[1] for row in cells for c in row), 'red')
