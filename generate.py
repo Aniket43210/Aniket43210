@@ -11,10 +11,11 @@ NAME = ('ANIKET', 'SINGH')
 TODAY = dt.datetime.now(dt.timezone.utc).date()
 
 PALETTES = {
-    'dark': dict(bg='#0b0909', ink='#ece6e6', soft='#b3a8aa', muted='#82767a', line='#3a2a2d', faint='#1c1416',
-                 accent='#e0283f', violet='#9a6bb0', levels=['#1c1416', '#4a1520', '#7d1a2b', '#b8213a', '#ff4057']),
-    'light': dict(bg='#f7f2ec', ink='#1f1517', soft='#54474a', muted='#76686b', line='#d6c7c2', faint='#ebe2dc',
-                  accent='#b81d33', violet='#6b4a7a', levels=['#ebe2dc', '#f0b3ba', '#e0707f', '#c2223a', '#7e1224']),
+    # monochrome steel; red is a sparing accent (blade, embers, status dots)
+    'dark': dict(bg='#0c0c0d', ink='#ecebe8', soft='#a9a7a4', muted='#76747a', line='#2f2e31', faint='#1b1b1d', shine='#ffffff',
+                 accent='#d8344a', levels=['#1b1b1d', '#3a393d', '#66646a', '#a3a1a6', '#ecebe8']),
+    'light': dict(bg='#f8f7f4', ink='#1c1b1d', soft='#545357', muted='#6e6c72', line='#cfcdc9', faint='#e8e6e1', shine='#000000',
+                  accent='#b4243a', levels=['#e8e6e1', '#c4c1bd', '#8f8c91', '#55535a', '#1c1b1d']),
 }
 
 # (key, title, subtitle, tags, link, repo or None, metric for repo-less work)
@@ -50,12 +51,11 @@ MONO = 'ui-monospace, SFMono-Regular, Consolas, Liberation Mono, monospace'
 SANS = 'Segoe UI, Helvetica Neue, Arial, sans-serif'
 STYLE = '''<style>
 .px{animation:pop .45s ease-out both}.fade{animation:fade .8s ease-out both}
-.ember{animation:rise 6s linear infinite}.pulse{animation:pulse 2.4s ease-in-out infinite}
+.pulse{animation:pulse 2.4s ease-in-out infinite}
 @keyframes pop{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}
 @keyframes fade{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
-@keyframes rise{0%{opacity:0;transform:translateY(0)}15%{opacity:.9}100%{opacity:0;transform:translateY(-150px)}}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}.ember{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>'''
 
 
@@ -178,23 +178,64 @@ def level(n, peak):
 
 # ---------- sections ----------
 
-def render_top(c, avatar):
-    a = frame(c, 960, 392, 'Aniket Singh — The Oath', 'Backend and AI/ML engineer. Pixel portrait and name built from contribution squares.')
-    a += header(c, 'THE OATH', f'SWORN RECORD / @{USER.upper()}')
-    # pixel portrait: photo resolves square by square, top-left to bottom-right
-    ox, oy, s = 40, 76, 8
+GLYPHS = '.:-=+*o#%@'
+
+
+def render_portrait(c, avatar):
+    """ASCII knight on a loop: a glint sweeps the armour, the blade flickers, embers rise, a ring turns."""
+    a, ox, oy, sx, sy = [], 42, 82, 6, 7.2
+    w, h = len(avatar[0]) * sx, len(avatar) * sy
+    cx, cy = ox + w / 2, oy + h / 2
+    a.append(f'<circle cx="{cx}" cy="{cy}" r="150" fill="none" stroke="{c["line"]}" stroke-dasharray="2 8">'
+             f'<animateTransform attributeName="transform" type="rotate" from="0 {cx} {cy}" to="360 {cx} {cy}" dur="60s" repeatCount="indefinite"/></circle>')
+    # the glint: a bright diagonal band in the fill gradient, slid across forever
+    a.append(f'<defs><linearGradient id="glint" gradientUnits="userSpaceOnUse" x1="{ox}" y1="{oy}" x2="{ox + w}" y2="{oy + h}">'
+             f'<stop offset="0" stop-color="{c["soft"]}"/><stop offset=".44" stop-color="{c["soft"]}"/><stop offset=".5" stop-color="{c["shine"]}"/>'
+             f'<stop offset=".56" stop-color="{c["soft"]}"/><stop offset="1" stop-color="{c["soft"]}"/>'
+             f'<animateTransform attributeName="gradientTransform" type="translate" values="-{w} -{h};{w} {h};{w} {h}" keyTimes="0;.7;1" dur="5s" repeatCount="indefinite"/>'
+             f'</linearGradient></defs>')
+    body, blade = [], []
+    rnd = random.Random(3)
     for y, row in enumerate(avatar):
-        for x, col in enumerate(row):
-            px, py = ox + x * s, oy + y * s
-            a.append(cell(px, py, s - 1, col, 0.2 + (x + y) * 0.035, 1) if col else cell(px, py, s - 1, c['faint'], rx=1))
-    # embers drifting up off the blade
+        for x, (v, red) in enumerate(row):
+            if not v:
+                continue
+            ch = html.escape(GLYPHS[min(9, v * 10 // 101)])
+            px, py = round(ox + x * sx, 1), round(oy + y * sy, 1)
+            if red:
+                d = rnd.uniform(0, 1.8)
+                blade.append(f'<text x="{px}" y="{py}" opacity="{0.45 + v / 200:.2f}">{ch}<animate attributeName="opacity" '
+                             f'values="{0.45 + v / 200:.2f};.15;{0.45 + v / 200:.2f}" dur="1.8s" begin="-{d:.2f}s" repeatCount="indefinite"/></text>')
+            else:
+                body.append(f'<text x="{px}" y="{py}" opacity="{0.35 + v / 160:.2f}">{ch}</text>')
+    font = f'font-family="{MONO}" font-size="9" text-anchor="middle"'
+    a.append(f'<g fill="url(#glint)" {font}>' + ''.join(body) + '</g>')
+    a.append(f'<g fill="{c["accent"]}" {font}>' + ''.join(blade) + '</g>')
+    # embers drifting up off the blade, looping
     rnd = random.Random(7)
-    for i in range(12):
-        ex, ey = ox + rnd.randint(10, 210), oy + rnd.randint(150, 220)
-        a.append(f'<circle class="ember" cx="{ex}" cy="{ey}" r="{rnd.choice([1, 1.5, 2])}" fill="{c["accent"]}" '
-                 f'style="animation-delay:{rnd.uniform(0, 6):.2f}s"/>')
+    for _ in range(16):
+        ex, ey, dur = ox + rnd.uniform(10, 150), oy + rnd.uniform(150, 280), rnd.uniform(3.5, 7)
+        a.append(f'<circle cx="{ex:.1f}" cy="{ey:.1f}" r="{rnd.choice([1, 1.3, 1.8])}" fill="{c["accent"]}" opacity="0">'
+                 f'<animate attributeName="opacity" values="0;.9;0" dur="{dur:.1f}s" begin="-{rnd.uniform(0, dur):.1f}s" repeatCount="indefinite"/>'
+                 f'<animateTransform attributeName="transform" type="translate" values="0 0;{rnd.uniform(-12, 12):.0f} -{rnd.uniform(70, 140):.0f}" '
+                 f'dur="{dur:.1f}s" begin="-{rnd.uniform(0, dur):.1f}s" repeatCount="indefinite"/></circle>')
+    # figure plate, like a museum print
+    for x1, y1, x2, y2 in [(30, 72, 62, 72), (30, 72, 30, 92), (392, 72, 360, 72), (392, 72, 392, 92),
+                           (30, 384, 62, 384), (30, 384, 30, 364), (392, 384, 360, 384), (392, 384, 392, 364)]:
+        a.append(f'<path d="M{x1} {y1} L{x2} {y2}" stroke="{c["muted"]}"/>')
+    a.append(text(c, 40, 92, 'FIG. 01', 10, 'muted'))
+    a.append(text(c, 382, 376, 'KNEEL. RISE. SHIP.', 10, 'muted', anchor='end'))
+    return a
+
+
+def render_top(c, avatar):
+    a = frame(c, 960, 420, 'Aniket Singh — The Oath', 'Backend and AI/ML engineer. Animated ASCII knight and a name built from contribution squares.')
+    a += header(c, 'THE OATH', f'SWORN RECORD / @{USER.upper()}')
+    a += render_portrait(c, avatar)
+    a.append(f'<path d="M414 72 V396" stroke="{c["line"]}"/>')
+    a.append(text(c, 440, 88, '01 / THE KNIGHT', 11, 'muted', 700))
     # name in contribution squares, lit column by column
-    nx, ny, s, cols = 300, 78, 14, 44
+    nx, ny, s, cols = 440, 106, 13, 38
     rnd = random.Random(43210)
     for line_no, word in enumerate(NAME):
         lit = set()
@@ -203,26 +244,29 @@ def render_top(c, avatar):
                 for k, b in enumerate(bits):
                     if b == '#':
                         lit.add((i * 6 + k, r))
-        top = ny + line_no * 112
+        top = ny + line_no * (7 * s + 14)
         for col in range(cols):
             for r in range(7):
                 x, y = nx + col * s, top + r * s
                 if (col, r) in lit:
-                    a.append(cell(x, y, s - 3, c['levels'][rnd.choice([3, 3, 4, 2])], 1.0 + line_no * 0.9 + col * 0.04))
+                    a.append(cell(x, y, s - 3, c['levels'][rnd.choice([4, 4, 3])], 0.6 + line_no * 0.8 + col * 0.035))
                 else:
                     a.append(cell(x, y, s - 3, c['faint']))
-    a.append(text(c, 300, 334, 'I forge systems to understand them.', 15, cls='fade', delay=2.6))
-    a.append(text(c, 300, 360, 'Backend @ FC Mobile Forum  ·  AI / ML engineer  ·  Full stack', 12, 'soft', cls='fade', delay=2.9))
-    a.append(f'<circle class="pulse" cx="822" cy="356" r="4" fill="{c["accent"]}"/>')
-    a.append(text(c, 834, 360, 'OPEN TO QUESTS', 11, 'accent', 700, cls='fade', delay=3.1))
+    a.append(text(c, 440, 318, 'I forge systems to understand them.', 20, weight=700, font=SANS, cls='fade', delay=2.2))
+    a.append(text(c, 440, 344, 'Backend @ FC Mobile Forum  ·  AI / ML  ·  Full stack', 13, 'soft', font=SANS, cls='fade', delay=2.5))
+    a.append(text(c, 440, 372, 'Edge infra for 550K+ monthly users, ML systems, clean product.', 12, 'muted', cls='fade', delay=2.7))
+    a.append(f'<path d="M24 396 H936" stroke="{c["line"]}"/>')
+    a.append(f'<circle class="pulse" cx="822" cy="408" r="3.5" fill="{c["accent"]}"/>')
+    a.append(text(c, 834, 412, 'OPEN TO QUESTS', 10, 'soft', 700))
+    a.append(text(c, 28, 412, '02 / QUESTS UNDERTAKEN', 10, 'muted', 700))
     return ''.join(a) + '</svg>'
 
 
 def render_quest(c, idx, q, stats):
     key, title, sub, tags, _link, repo, metric = q
     a = frame(c, 960, 132, f'Quest {ROMAN[idx]} — {title}', sub)
-    a.append(f'<path d="M24 22 V110" stroke="{c["accent"]}" stroke-width="2" class="fade"/>')
-    a.append(text(c, 40, 36, f'QUEST {ROMAN[idx]}', 11, 'accent', 700, cls='fade', delay=0.1))
+    a.append(f'<path d="M24 22 V110" stroke="{c["line"]}" stroke-width="2" class="fade"/>')
+    a.append(text(c, 40, 36, f'QUEST {ROMAN[idx]}', 11, 'muted', 700, cls='fade', delay=0.1))
     a.append(text(c, 40, 66, title, 26, weight=800, font=SANS, cls='fade', delay=0.2))
     a.append(text(c, 40, 88, sub, 13, 'soft', cls='fade', delay=0.35))
     x = 40
@@ -232,7 +276,7 @@ def render_quest(c, idx, q, stats):
                  f'fill="none" stroke="{c["line"]}"/>{text(c, x + w / 2, 112, t, 11, "muted", anchor="middle")}</g>')
         x += w + 6
     if metric:
-        a.append(text(c, 932, 72, metric[0], 40, 'accent', 800, 'end', SANS, 'fade', 0.4))
+        a.append(text(c, 932, 72, metric[0], 40, 'ink', 800, 'end', SANS, 'fade', 0.4))
         a.append(text(c, 932, 96, metric[1], 11, 'muted', anchor='end', cls='fade', delay=0.6))
     elif stats:
         weeks = stats['weeks'][-52:]
@@ -253,7 +297,7 @@ def render_bottom(c, d):
              (f"{d['current']}d", 'CURRENT STREAK'), (f"{d['longest']}d", 'LONGEST STREAK')]
     for i, (v, label) in enumerate(tiles):
         x = 40 + i * 150
-        a.append(text(c, x, 98, v, 30, 'accent' if i == 3 else 'ink', 800, font=SANS, cls='fade', delay=0.1 + i * 0.1))
+        a.append(text(c, x, 98, v, 30, 'ink', 800, font=SANS, cls='fade', delay=0.1 + i * 0.1))
         a.append(text(c, x, 118, label, 10, 'muted', cls='fade', delay=0.2 + i * 0.1))
     a.append(f'<path d="M24 140 H936" stroke="{c["line"]}" stroke-dasharray="2 4"/>')
     # contribution calendar, weeks light up left to right
@@ -268,7 +312,7 @@ def render_bottom(c, d):
         a.append(text(c, 40, 210, 'calendar unavailable this run', 12, 'muted'))
     # disciplines (languages by bytes)
     a.append(text(c, 760, 168, 'DISCIPLINES', 10, 'muted'))
-    colors = [c['accent'], c['violet'], c['levels'][2], c['soft'], c['muted']]
+    colors = [c['ink'], c['soft'], c['muted'], c['levels'][2], c['levels'][1]]
     for i, (name, share) in enumerate(d['langs']):
         y = 190 + i * 22
         a.append(text(c, 760, y, name, 11, 'soft'))
