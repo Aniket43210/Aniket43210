@@ -1,4 +1,4 @@
-<a href="https://cosmic-portfolio-seven.vercel.app">
+<a href="https://archive-to-app-brown.vercel.app">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/oath-top-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/oath-top-light.svg">
@@ -40,11 +40,11 @@
     <img alt="Quest V — Rapid Link AI: AI symptom triage chat and nearby hospital finder" src="./assets/oath-rapidlink-light.svg" width="100%">
   </picture>
 </a>
-<a href="https://cosmic-portfolio-seven.vercel.app">
+<a href="https://archive-to-app-brown.vercel.app">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/oath-portfolio-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="./assets/oath-portfolio-light.svg">
-    <img alt="Quest VI — Cosmic Portfolio: Three.js portfolio" src="./assets/oath-portfolio-light.svg" width="100%">
+    <img alt="Quest VI — Comic Portfolio: comic-book portfolio with halftone shader and glitch type" src="./assets/oath-portfolio-light.svg" width="100%">
   </picture>
 </a>
 <picture>
@@ -53,4 +53,4 @@
   <img alt="Battle Record — live public GitHub stats" src="./assets/oath-bottom-light.svg" width="100%">
 </picture>
 
-<sub> [Portfolio](https://cosmic-portfolio-seven.vercel.app) · [LinkedIn](https://www.linkedin.com/in/aniket-kumar-singh-78a12629a/) · [FC Mobile Forum](https://www.fcmobileforum.com) · [How this profile is forged](./generate.py) </sub>
+<sub> [Portfolio](https://archive-to-app-brown.vercel.app) · [LinkedIn](https://www.linkedin.com/in/aniket-kumar-singh-78a12629a/) · [FC Mobile Forum](https://www.fcmobileforum.com) · [How this profile is forged](./generate.py) </sub>

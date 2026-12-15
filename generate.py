@@ -30,8 +30,8 @@ QUESTS = [
      ['React', 'Express', 'PostgreSQL', 'JWT'], f'https://github.com/{USER}/personal', 'personal', None),
     ('rapidlink', 'RAPID LINK AI', 'AI symptom triage chat + nearby hospital finder',
      ['Node.js', 'Socket.io', 'React', 'LLM'], f'https://github.com/{USER}/RAPID-LINK-AI', 'RAPID-LINK-AI', None),
-    ('portfolio', 'COSMIC PORTFOLIO', 'Three.js portfolio: AI, code, creativity',
-     ['React', 'Vite', 'Three.js', 'Tailwind'], 'https://cosmic-portfolio-seven.vercel.app', 'cosmic-portfolio', None),
+    ('portfolio', 'COMIC PORTFOLIO', 'Comic-book portfolio: halftone shader, glitch type, on twos',
+     ['React', 'TanStack Start', 'Tailwind', 'WebGL'], 'https://archive-to-app-brown.vercel.app', 'archive-to-app', None),
 ]
 ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI']
 
