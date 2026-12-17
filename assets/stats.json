@@ -3,7 +3,7 @@
   "followers": 1,
   "stars": 1,
   "contributions": 69,
-  "current": 1,
+  "current": 0,
   "longest": 3,
   "langs": [
     [
@@ -27,5 +27,5 @@
       0.013873446847384483
     ]
   ],
-  "as_of": "2026-12-16"
+  "as_of": "2026-12-17"
 }
